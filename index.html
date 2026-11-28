@@ -1,0 +1,173 @@
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LORDS MOBILE AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:#eee;font-family:Arial,sans-serif}
+header{background:#160707;border-bottom:2px solid #b00020;padding:22px 14px;text-align:center}
+h1{color:#ff243f;margin:0;font-size:25px;letter-spacing:2px}
+header p{color:#aaa;font-size:12px}
+main{padding:14px;max-width:650px;margin:auto}
+nav{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:16px}
+button{background:#260b10;color:#fff;border:1px solid #a00020;padding:12px;border-radius:8px;font-weight:bold}
+button:active{background:#8c001b}
+section{background:#151515;border:1px solid #4b101b;border-radius:10px;padding:14px;margin-bottom:14px}
+h2{font-size:17px;color:#ff4058;margin-top:0}
+input{width:100%;padding:11px;margin:5px 0 10px;background:#080808;border:1px solid #555;color:white;border-radius:6px}
+label{font-size:13px;color:#bbb}
+.result{color:#ff536a;font-size:19px;font-weight:bold;margin-top:10px}
+.small{font-size:12px;color:#888}
+.timer{font-size:25px;color:#ff4058;font-weight:bold}
+</style>
+</head>
+<body>
+<header>
+<h1>LORDS MOBILE AI</h1>
+<p>COMMAND CENTER // MOBILE EDITION</p>
+</header>
+<main>
+<nav>
+<button onclick="show('timers')">⏱ TIMERY</button>
+<button onclick="show('shield')">🛡 TARCZA</button>
+<button onclick="show('resources')">📦 ZASOBY</button>
+<button onclick="show('army')">⚔ ARMIA</button>
+<button onclick="show('events')">🏆 WYDARZENIA</button>
+<button onclick="show('notes')">📝 NOTATKI</button>
+</nav>
+
+<section id="timers">
+<h2>⏱ Timer budowy / badań</h2>
+<label>Nazwa zadania</label>
+<input id="task" placeholder="Np. Badanie T4">
+<label>Czas w minutach</label>
+<input id="minutes" type="number" placeholder="Np. 120">
+<button onclick="startTimer()">URUCHOM TIMER</button>
+<div class="result" id="timerResult">Brak aktywnego timera</div>
+<div class="small" id="timerName"></div>
+</section>
+
+<section id="shield" hidden>
+<h2>🛡 Timer tarczy</h2>
+<label>Czas ochrony w godzinach</label>
+<input id="shieldHours" type="number" placeholder="Np. 8">
+<button onclick="startShield()">USTAW TARCZĘ</button>
+<div class="result" id="shieldResult">Nie ustawiono tarczy</div>
+</section>
+
+<section id="resources" hidden>
+<h2>📦 Magazyn zasobów</h2>
+<label>Żywność</label><input id="food" type="number" placeholder="0">
+<label>Drewno</label><input id="wood" type="number" placeholder="0">
+<label>Kamień</label><input id="stone" type="number" placeholder="0">
+<label>Ruda</label><input id="ore" type="number" placeholder="0">
+<button onclick="saveResources()">ZAPISZ ZASOBY</button>
+<div class="small" id="resourceStatus"></div>
+</section>
+
+<section id="army" hidden>
+<h2>⚔ Kalkulator armii</h2>
+<label>Liczba piechoty</label><input id="inf" type="number" value="0">
+<label>Liczba dystansowych</label><input id="range" type="number" value="0">
+<label>Liczba kawalerii</label><input id="cav" type="number" value="0">
+<label>Liczba machin oblężniczych</label><input id="siege" type="number" value="0">
+<button onclick="calculateArmy()">OBLICZ</button>
+<div class="result" id="armyResult">Łączna liczba: 0</div>
+</section>
+
+<section id="events" hidden>
+<h2>🏆 Lista wydarzeń</h2>
+<input id="eventInput" placeholder="Dodaj wydarzenie...">
+<button onclick="addEvent()">DODAJ</button>
+<div id="eventList"></div>
+</section>
+
+<section id="notes" hidden>
+<h2>📝 Notatki gildii</h2>
+<textarea id="notesText" rows="6" style="width:100%;background:#080808;color:white;border:1px solid #555;padding:10px" placeholder="Wpisz notatki..."></textarea>
+<button onclick="saveNotes()">ZAPISZ NOTATKI</button>
+<div class="small" id="notesStatus"></div>
+</section>
+
+<p class="small">Panel pomocniczy. Nie steruje grą ani nie wykonuje automatycznych ataków. Dane przechowywane lokalnie w przeglądarce.</p>
+</main>
+
+<script>
+const ids=['timers','shield','resources','army','events','notes'];
+function show(id){
+ ids.forEach(x=>document.getElementById(x).hidden=x!==id);
+}
+function save(k,v){localStorage.setItem('lm_'+k,v)}
+function load(k){return localStorage.getItem('lm_'+k)}
+let timerEnd=Number(load('timerEnd')||0);
+let shieldEnd=Number(load('shieldEnd')||0);
+
+function startTimer(){
+ let m=Number(document.getElementById('minutes').value);
+ if(!m||m<1){alert('Podaj czas w minutach');return}
+ timerEnd=Date.now()+m*60000;
+ save('timerEnd',timerEnd);
+ save('task',document.getElementById('task').value);
+ updateTimers();
+}
+function startShield(){
+ let h=Number(document.getElementById('shieldHours').value);
+ if(!h||h<1){alert('Podaj liczbę godzin');return}
+ shieldEnd=Date.now()+h*3600000;
+ save('shieldEnd',shieldEnd);
+ updateTimers();
+}
+function format(ms){
+ if(ms<=0)return 'KONIEC';
+ let s=Math.floor(ms/1000);
+ return String(Math.floor(s/3600)).padStart(2,'0')+':'+
+ String(Math.floor(s%3600/60)).padStart(2,'0')+':'+
+ String(s%60).padStart(2,'0');
+}
+function updateTimers(){
+ document.getElementById('timerResult').textContent=timerEnd?format(timerEnd-Date.now()):'Brak aktywnego timera';
+ document.getElementById('timerName').textContent=load('task')||'';
+ document.getElementById('shieldResult').textContent=shieldEnd?format(shieldEnd-Date.now()):'Nie ustawiono tarczy';
+}
+function saveResources(){
+ ['food','wood','stone','ore'].forEach(k=>save(k,document.getElementById(k).value));
+ document.getElementById('resourceStatus').textContent='Zapisano zasoby.';
+}
+function calculateArmy(){
+ let total=['inf','range','cav','siege'].reduce((s,k)=>s+Math.max(0,Number(document.getElementById(k).value)||0),0);
+ document.getElementById('armyResult').textContent='Łączna liczba: '+total.toLocaleString('pl-PL');
+}
+function addEvent(){
+ let v=document.getElementById('eventInput').value.trim();
+ if(!v)return;
+ let a=JSON.parse(load('events')||'[]');a.push(v);save('events',JSON.stringify(a));
+ document.getElementById('eventInput').value='';renderEvents();
+}
+function renderEvents(){
+ let a=JSON.parse(load('events')||'[]');
+ document.getElementById('eventList').innerHTML='';
+ a.forEach((v,i)=>{
+ let p=document.createElement('p');
+ let b=document.createElement('button');
+ b.textContent='USUŃ';
+ b.onclick=()=>{a.splice(i,1);save('events',JSON.stringify(a));renderEvents()};
+ p.textContent=v+' ';
+ p.appendChild(b);
+ document.getElementById('eventList').appendChild(p);
+ });
+}
+function saveNotes(){
+ save('notes',document.getElementById('notesText').value);
+ document.getElementById('notesStatus').textContent='Notatki zapisane.';
+}
+['food','wood','stone','ore'].forEach(k=>{if(load(k)!==null)document.getElementById(k).value=load(k)});
+if(load('notes'))document.getElementById('notesText').value=load('notes');
+renderEvents();
+updateTimers();
+setInterval(updateTimers,1000);
+</script>
+</body>
+</html>

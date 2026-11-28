@@ -2,6 +2,8 @@
 <!DOCTYPE html>
 <html lang="pl">
 <head>
+ <link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#99001c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LORDS MOBILE AI</title>
@@ -170,4 +172,13 @@ updateTimers();
 setInterval(updateTimers,1000);
 </script>
 </body>
+ <script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(() => console.log("LORDS MOBILE AI OFFLINE READY"))
+      .catch(error => console.error("SW error:", error));
+  });
+}
+</script>
 </html>

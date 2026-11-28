@@ -410,3 +410,131 @@ if("serviceWorker" in navigator){
 </script>
 </body>
 </html>
+
+<section id="resource-transfer" style="background:#17212b;color:#fff;padding:18px;border-radius:14px;margin:20px 0;font-family:Arial,sans-serif">
+  <h2>⚡ AUTO RESOURCE TRANSFER</h2>
+  <p style="color:#f5c66b">Automatyczny planer transferów zasobów</p>
+
+  <label>Zamek główny</label>
+  <input id="rtSource" placeholder="Nazwa zamku głównego" style="width:100%;padding:10px;margin:6px 0 12px;box-sizing:border-box">
+
+  <label>Zamek odbiorcy</label>
+  <input id="rtTarget" placeholder="Nazwa zamku odbiorcy" style="width:100%;padding:10px;margin:6px 0 12px;box-sizing:border-box">
+
+  <label>Wybierz zasoby do transferu</label>
+  <div id="rtResources">
+    <label>🍞 Żywność <input type="number" min="0" id="rtFood" value="0" style="width:100%;padding:9px;box-sizing:border-box"></label><br>
+    <label>🪵 Drewno <input type="number" min="0" id="rtWood" value="0" style="width:100%;padding:9px;box-sizing:border-box"></label><br>
+    <label>🪨 Kamień <input type="number" min="0" id="rtStone" value="0" style="width:100%;padding:9px;box-sizing:border-box"></label><br>
+    <label>⛏️ Ruda <input type="number" min="0" id="rtOre" value="0" style="width:100%;padding:9px;box-sizing:border-box"></label>
+  </div>
+
+  <button id="rtCreate" style="width:100%;padding:13px;margin-top:15px;background:#d99b35;color:#111;border:0;border-radius:8px;font-weight:bold">
+    PRZYGOTUJ TRANSFER
+  </button>
+
+  <div id="rtPlan" style="margin-top:15px;padding:12px;background:#263746;border-radius:8px">
+    Brak przygotowanego transferu.
+  </div>
+
+  <h3>📋 Historia zleceń</h3>
+  <div id="rtHistory">Brak zleceń.</div>
+  <button id="rtClear" style="padding:9px;margin-top:12px;background:#6b3333;color:white;border:0;border-radius:7px">
+    WYCZYŚĆ HISTORIĘ
+  </button>
+
+  <p style="font-size:12px;color:#b9c4ce;margin-top:16px">
+    Uwaga: moduł zapisuje zlecenia lokalnie. Nie łączy się z serwerami Lords Mobile i nie wysyła zasobów samodzielnie. Transfer trzeba wykonać w grze.
+  </p>
+</section>
+
+<script>
+(() => {
+  const key = "lordsMobileResourceTransfers";
+  const $ = id => document.getElementById(id);
+  const number = id => Math.max(0, Math.floor(Number($(id).value) || 0));
+
+  function getHistory() {
+    try { return JSON.parse(localStorage.getItem(key) || "[]"); }
+    catch { return []; }
+  }
+
+  function saveHistory(items) {
+    localStorage.setItem(key, JSON.stringify(items));
+  }
+
+  function renderHistory() {
+    const items = getHistory();
+    $("rtHistory").innerHTML = items.length
+      ? items.slice().reverse().map(item =>
+          `<div style="padding:9px;margin:7px 0;background:#263746;border-radius:7px">
+            <b>${escapeText(item.source)} → ${escapeText(item.target)}</b><br>
+            🍞 ${item.food.toLocaleString()} · 🪵 ${item.wood.toLocaleString()} ·
+            🪨 ${item.stone.toLocaleString()} · ⛏️ ${item.ore.toLocaleString()}<br>
+            <small>${escapeText(item.date)} · ${escapeText(item.status)}</small>
+          </div>`
+        ).join("")
+      : "Brak zleceń.";
+  }
+
+  function escapeText(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+      "&":"&amp;", "<":"&lt;", ">":"&gt;",
+      '"':"&quot;", "'":"&#39;"
+    })[char]);
+  }
+
+  $("rtCreate").addEventListener("click", () => {
+    const source = $("rtSource").value.trim();
+    const target = $("rtTarget").value.trim();
+
+    if (!source || !target) {
+      $("rtPlan").textContent = "Wpisz nazwę zamku głównego i odbiorcy.";
+      return;
+    }
+    if (source.toLowerCase() === target.toLowerCase()) {
+      $("rtPlan").textContent = "Zamek główny i odbiorca muszą być różne.";
+      return;
+    }
+
+    const order = {
+      source, target,
+      food: number("rtFood"),
+      wood: number("rtWood"),
+      stone: number("rtStone"),
+      ore: number("rtOre"),
+      date: new Date().toLocaleString(),
+      status: "Oczekuje na wykonanie w grze"
+    };
+
+    if (![order.food, order.wood, order.stone, order.ore].some(value => value > 0)) {
+      $("rtPlan").textContent = "Wpisz ilość przynajmniej jednego zasobu.";
+      return;
+    }
+
+    const items = getHistory();
+    items.push(order);
+    saveHistory(items);
+
+    $("rtPlan").innerHTML =
+      `<b>Transfer przygotowany!</b><br>
+      ${escapeText(source)} → ${escapeText(target)}<br><br>
+      🍞 Żywność: ${order.food.toLocaleString()}<br>
+      🪵 Drewno: ${order.wood.toLocaleString()}<br>
+      🪨 Kamień: ${order.stone.toLocaleString()}<br>
+      ⛏️ Ruda: ${order.ore.toLocaleString()}<br><br>
+      <b>Status:</b> Oczekuje na wykonanie w grze.`;
+
+    renderHistory();
+  });
+
+  $("rtClear").addEventListener("click", () => {
+    if (confirm("Czy na pewno wyczyścić historię transferów?")) {
+      saveHistory([]);
+      renderHistory();
+    }
+  });
+
+  renderHistory();
+})();
+</script>

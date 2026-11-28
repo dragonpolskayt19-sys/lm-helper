@@ -538,3 +538,82 @@ if("serviceWorker" in navigator){
   renderHistory();
 })();
 </script>
+
+<section id="dailyReset" style="background:#17090d;color:white;border:1px solid #a00029;border-radius:12px;padding:16px;margin:15px 0">
+  <h2 style="color:#ff4058">⏰ DAILY RESET ENGINE</h2>
+  <p>Codzienna przerwa systemu</p>
+
+  <label>Godzina rozpoczęcia</label>
+  <input id="resetTime" type="time" value="12:00">
+
+  <label>Długość przerwy (minuty)</label>
+  <input id="resetDuration" type="number" min="1" max="180" value="20">
+
+  <button id="saveReset" style="width:100%;margin-top:12px">
+    ZAPISZ HARMONOGRAM
+  </button>
+
+  <div id="resetStatus" style="background:#280c14;padding:13px;border-radius:8px;margin-top:13px">
+    Sprawdzanie harmonogramu...
+  </div>
+
+  <p style="font-size:11px;color:#aaa">
+    Harmonogram dotyczy zadań wykonywanych przez tę aplikację.
+    Nie zatrzymuje zewnętrznego bota ani gry. Kontrola działa,
+    gdy aplikacja jest uruchomiona; Android może ograniczać pracę w tle.
+  </p>
+</section>
+
+<script>
+(() => {
+  const KEY = "lm_daily_reset_v1";
+  const timeInput = document.getElementById("resetTime");
+  const durationInput = document.getElementById("resetDuration");
+  const status = document.getElementById("resetStatus");
+
+  let settings = {time:"12:00",duration:20};
+
+  try {
+    settings = {...settings,...JSON.parse(localStorage.getItem(KEY)||"{}")};
+  } catch(e) {}
+
+  timeInput.value = settings.time;
+  durationInput.value = settings.duration;
+
+  document.getElementById("saveReset").onclick = () => {
+    const time = timeInput.value;
+    const duration = Number(durationInput.value);
+
+    if(!time || !Number.isInteger(duration) || duration<1 || duration>180){
+      alert("Sprawdź godzinę i długość przerwy.");
+      return;
+    }
+
+    settings = {time,duration};
+    localStorage.setItem(KEY,JSON.stringify(settings));
+    update();
+  };
+
+  function update(){
+    const now = new Date();
+    const [hours,minutes] = settings.time.split(":").map(Number);
+
+    const start = new Date(now);
+    start.setHours(hours,minutes,0,0);
+
+    const end = new Date(start.getTime()+settings.duration*60000);
+    const paused = now >= start && now < end;
+
+    if(paused){
+      const seconds = Math.ceil((end-now)/1000);
+      const remaining = Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
+      status.innerHTML = "<b style='color:#ff4058'>PRZERWA SYSTEMOWA</b><br>Pozostało: "+remaining+"<br>Wznowienie: "+end.toLocaleTimeString("pl-PL",{hour:"2-digit",minute:"2-digit"});
+    } else {
+      status.innerHTML = "<b style='color:#62df92'>SYSTEM AKTYWNY</b><br>Następna przerwa: "+settings.time;
+    }
+  }
+
+  update();
+  setInterval(update,1000);
+})();
+</script>

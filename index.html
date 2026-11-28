@@ -2,247 +2,410 @@
 <!DOCTYPE html>
 <html lang="pl">
 <head>
- <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#99001c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#99001c">
+<meta name="description" content="Lords Mobile AI - Hyper Food Farm Manager">
+<link rel="manifest" href="./manifest.json">
 <title>LORDS MOBILE AI</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090909;color:#eee;font-family:Arial,sans-serif}
-header{background:#160707;border-bottom:2px solid #b00020;padding:22px 14px;text-align:center}
-h1{color:#ff243f;margin:0;font-size:25px;letter-spacing:2px}
-header p{color:#aaa;font-size:12px}
-main{padding:14px;max-width:650px;margin:auto}
-nav{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:16px}
-button{background:#260b10;color:#fff;border:1px solid #a00020;padding:12px;border-radius:8px;font-weight:bold}
-button:active{background:#8c001b}
-section{background:#151515;border:1px solid #4b101b;border-radius:10px;padding:14px;margin-bottom:14px}
-h2{font-size:17px;color:#ff4058;margin-top:0}
-input{width:100%;padding:11px;margin:5px 0 10px;background:#080808;border:1px solid #555;color:white;border-radius:6px}
-label{font-size:13px;color:#bbb}
-.result{color:#ff536a;font-size:19px;font-weight:bold;margin-top:10px}
-.small{font-size:12px;color:#888}
-.timer{font-size:25px;color:#ff4058;font-weight:bold}
+body{
+ margin:0;background:#080808;color:#eee;
+ font-family:Arial,sans-serif
+}
+header{
+ padding:23px 12px;text-align:center;
+ background:#170509;border-bottom:2px solid #b00029
+}
+h1{margin:0;color:#ff304f;letter-spacing:2px}
+header p{font-size:11px;color:#aaa}
+main{max-width:700px;margin:auto;padding:13px}
+nav{
+ display:grid;grid-template-columns:repeat(2,1fr);
+ gap:8px;margin-bottom:15px
+}
+button{
+ background:#280a11;color:white;border:1px solid #a00029;
+ border-radius:8px;padding:12px;font-weight:bold;
+ cursor:pointer
+}
+button:active{background:#85001e}
+button.secondary{background:#171717;border-color:#555}
+button.danger{background:#500b18}
+section.panel{
+ background:#151515;border:1px solid #54101f;
+ border-radius:12px;padding:15px;margin-bottom:13px
+}
+h2{font-size:18px;color:#ff405e;margin-top:0}
+h3{font-size:14px;color:#ff7184}
+label{display:block;color:#bbb;font-size:12px;margin:10px 0 4px}
+input,select,textarea{
+ width:100%;padding:11px;background:#090909;
+ border:1px solid #555;color:white;border-radius:7px;
+ font-size:14px
+}
+input[type=checkbox]{width:auto}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{
+ background:#210a10;padding:12px;border-radius:8px;
+ border:1px solid #50101e
+}
+.stat strong{display:block;color:#ff526b;font-size:21px}
+.small{font-size:11px;color:#999}
+.result{padding:12px;background:#210b11;border-radius:8px;margin-top:10px;color:#ff7184}
+.progress{height:9px;background:#333;border-radius:8px;overflow:hidden}
+.progress div{height:100%;background:#e32649;width:0%}
+.hidden{display:none!important}
+.task{
+ padding:10px;border-bottom:1px solid #333;
+ display:flex;gap:9px;align-items:flex-start
+}
+.task input{width:auto;margin-top:3px}
+footer{text-align:center;color:#777;font-size:11px;padding:20px}
 </style>
 </head>
+
 <body>
 <header>
-<h1>LORDS MOBILE AI</h1>
-<p>COMMAND CENTER // MOBILE EDITION</p>
+<h1>👑 LORDS MOBILE AI</h1>
+<p>COMMAND CENTER // HYPER FOOD FARM</p>
 </header>
+
 <main>
+<section class="panel">
+<h2>⚡ SYSTEM DASHBOARD</h2>
+<div class="grid">
+ <div class="stat"><strong id="dashCastle">4 / 25</strong><span class="small">Poziom zamku</span></div>
+ <div class="stat"><strong id="dashProgress">0%</strong><span class="small">Postęp celu</span></div>
+ <div class="stat"><strong id="dashFood">0</strong><span class="small">Żywność</span></div>
+ <div class="stat"><strong id="dashArmy">0</strong><span class="small">Wojsko</span></div>
+</div>
+<p class="small">Postęp jest zapisywany lokalnie na urządzeniu.</p>
+</section>
+
 <nav>
-<button onclick="show('timers')">⏱ TIMERY</button>
-<button onclick="show('shield')">🛡 TARCZA</button>
-<button onclick="show('resources')">📦 ZASOBY</button>
-<button onclick="show('army')">⚔ ARMIA</button>
-<button onclick="show('events')">🏆 WYDARZENIA</button>
-<button onclick="show('notes')">📝 NOTATKI</button>
+<button onclick="showPage('farm')">🌾 AUTO FARM</button>
+<button onclick="showPage('resources')">📦 ZASOBY</button>
+<button onclick="showPage('army')">⚔ ARMIA</button>
+<button onclick="showPage('timers')">⏱ TIMERY</button>
+<button onclick="showPage('tasks')">🏗 ROZWÓJ ZAMKU</button>
+<button onclick="showPage('events')">🏆 WYDARZENIA</button>
+<button onclick="showPage('notes')">📝 NOTATKI</button>
+<button onclick="showPage('settings')">⚙ USTAWIENIA</button>
 </nav>
 
-<section id="timers">
-<h2>⏱ Timer budowy / badań</h2>
+<section id="farm" class="panel page">
+<h2>🤖 AUTO FARM ENGINE</h2>
+<p>HYPER FOOD FARM — Castle 4 → 25</p>
+
+<label>Aktualny poziom zamku</label>
+<input id="castle" type="number" min="4" max="25" value="4">
+
+<label>Strategia</label>
+<select id="strategy">
+<option value="balanced">Balanced — produkcja + zbieranie</option>
+<option value="production">Maksymalna produkcja żywności</option>
+<option value="gathering">Maksymalne zbieranie</option>
+</select>
+
+<label>Wielkość armii</label>
+<select id="armySize">
+<option value="large">Duża armia zbierająca</option>
+<option value="medium">Średnia armia</option>
+<option value="small">Mała armia</option>
+</select>
+
+<button onclick="analyzeFarm()" style="width:100%;margin-top:12px">
+ANALIZUJ NASTĘPNY ETAP
+</button>
+
+<div id="farmResult" class="result">
+Silnik oczekuje na dane.
+</div>
+
+<h3>Postęp rozwoju</h3>
+<div class="progress"><div id="progressBar"></div></div>
+<p class="small" id="progressText">Castle 4 z 25</p>
+</section>
+
+<section id="resources" class="panel page hidden">
+<h2>📦 MAGAZYN ZASOBÓW</h2>
+<label>Żywność</label><input id="food" type="number" min="0" value="0">
+<label>Drewno</label><input id="wood" type="number" min="0" value="0">
+<label>Kamień</label><input id="stone" type="number" min="0" value="0">
+<label>Ruda</label><input id="ore" type="number" min="0" value="0">
+<label>Produkcja żywności na godzinę</label>
+<input id="foodProduction" type="number" value="0">
+<label>Zużycie żywności na godzinę</label>
+<input id="foodConsumption" type="number" value="0">
+<button onclick="saveResources()" style="width:100%">ZAPISZ ZASOBY</button>
+<div id="foodBalance" class="result">Bilans nieobliczony.</div>
+</section>
+
+<section id="army" class="panel page hidden">
+<h2>⚔ ARMIA I ZBIERANIE</h2>
+<label>Piechota</label><input id="inf" type="number" value="0">
+<label>Jednostki dystansowe</label><input id="range" type="number" value="0">
+<label>Kawaleria</label><input id="cav" type="number" value="0">
+<label>Machiny oblężnicze</label><input id="siege" type="number" value="0">
+<label>Dostępne marsze</label><input id="marches" type="number" value="1">
+<button onclick="calculateArmy()" style="width:100%">OBLICZ ARMIĘ</button>
+<div id="armyResult" class="result">Łączna liczba wojsk: 0</div>
+<p class="small">Dobieraj liczebność oddziałów do pojemności marszu i dostępnych pól. Nie wysyłaj całej armii bez sprawdzenia bezpieczeństwa.</p>
+</section>
+
+<section id="timers" class="panel page hidden">
+<h2>⏱ TIMERY</h2>
 <label>Nazwa zadania</label>
-<input id="task" placeholder="Np. Badanie T4">
+<input id="timerNameInput" placeholder="Np. Ulepszenie farmy">
 <label>Czas w minutach</label>
-<input id="minutes" type="number" placeholder="Np. 120">
-<button onclick="startTimer()">URUCHOM TIMER</button>
-<div class="result" id="timerResult">Brak aktywnego timera</div>
-<div class="small" id="timerName"></div>
-</section>
-
-<section id="shield" hidden>
-<h2>🛡 Timer tarczy</h2>
+<input id="timerMinutes" type="number" min="1" placeholder="120">
+<button onclick="startTimer()" style="width:100%">URUCHOM TIMER</button>
+<div id="timerResult" class="result">Brak aktywnego timera</div>
+<hr style="border-color:#333;margin:18px 0">
+<h3>🛡 TARCZA</h3>
 <label>Czas ochrony w godzinach</label>
-<input id="shieldHours" type="number" placeholder="Np. 8">
-<button onclick="startShield()">USTAW TARCZĘ</button>
-<div class="result" id="shieldResult">Nie ustawiono tarczy</div>
+<input id="shieldHours" type="number" min="1" placeholder="8">
+<button onclick="startShield()" style="width:100%">USTAW PRZYPOMNIENIE</button>
+<div id="shieldResult" class="result">Nie ustawiono tarczy.</div>
+<p class="small">Przypomnienia są aktualizowane, gdy aplikacja jest otwarta. Android może ograniczyć działanie w tle.</p>
 </section>
 
-<section id="resources" hidden>
-<h2>📦 Magazyn zasobów</h2>
-<label>Żywność</label><input id="food" type="number" placeholder="0">
-<label>Drewno</label><input id="wood" type="number" placeholder="0">
-<label>Kamień</label><input id="stone" type="number" placeholder="0">
-<label>Ruda</label><input id="ore" type="number" placeholder="0">
-<button onclick="saveResources()">ZAPISZ ZASOBY</button>
-<div class="small" id="resourceStatus"></div>
+<section id="tasks" class="panel page hidden">
+<h2>🏗 ROZWÓJ ZAMKU 4 → 25</h2>
+<p class="small">Zaznaczaj zadania po wykonaniu ich w oficjalnej grze.</p>
+<div id="taskList"></div>
+<button onclick="resetTasks()" class="secondary" style="width:100%;margin-top:12px">RESETUJ ZADANIA</button>
 </section>
 
-<section id="army" hidden>
-<h2>⚔ Kalkulator armii</h2>
-<label>Liczba piechoty</label><input id="inf" type="number" value="0">
-<label>Liczba dystansowych</label><input id="range" type="number" value="0">
-<label>Liczba kawalerii</label><input id="cav" type="number" value="0">
-<label>Liczba machin oblężniczych</label><input id="siege" type="number" value="0">
-<button onclick="calculateArmy()">OBLICZ</button>
-<div class="result" id="armyResult">Łączna liczba: 0</div>
-</section>
-
-<section id="events" hidden>
-<h2>🏆 Lista wydarzeń</h2>
-<input id="eventInput" placeholder="Dodaj wydarzenie...">
-<button onclick="addEvent()">DODAJ</button>
+<section id="events" class="panel page hidden">
+<h2>🏆 WYDARZENIA</h2>
+<input id="eventInput" placeholder="Nazwa wydarzenia">
+<button onclick="addEvent()" style="width:100%;margin-top:8px">DODAJ WYDARZENIE</button>
 <div id="eventList"></div>
 </section>
 
-<section id="notes" hidden>
-<h2>📝 Notatki gildii</h2>
-<textarea id="notesText" rows="6" style="width:100%;background:#080808;color:white;border:1px solid #555;padding:10px" placeholder="Wpisz notatki..."></textarea>
-<button onclick="saveNotes()">ZAPISZ NOTATKI</button>
-<div class="small" id="notesStatus"></div>
+<section id="notes" class="panel page hidden">
+<h2>📝 NOTATKI</h2>
+<textarea id="notesText" rows="7" placeholder="Twoje notatki..."></textarea>
+<button onclick="saveNotes()" style="width:100%;margin-top:8px">ZAPISZ NOTATKI</button>
+<div id="notesStatus" class="small"></div>
 </section>
 
-<p class="small">Panel pomocniczy. Nie steruje grą ani nie wykonuje automatycznych ataków. Dane przechowywane lokalnie w przeglądarce.</p>
+<section id="settings" class="panel page hidden">
+<h2>⚙ USTAWIENIA</h2>
+<p class="small">Wersja 2.0 — Hyper Food Farm Manager</p>
+<button onclick="exportData()" style="width:100%">EKSPORTUJ DANE</button>
+<label>Import danych JSON</label>
+<input type="file" id="importFile" accept=".json,application/json">
+<button onclick="importData()" style="width:100%;margin-top:8px">IMPORTUJ DANE</button>
+<button class="danger" onclick="clearData()" style="width:100%;margin-top:18px">USUŃ WSZYSTKIE DANE</button>
+</section>
+
+<footer>
+LORDS MOBILE AI • HYPER FOOD FARM<br>
+Niezależny panel pomocniczy. Nie jest oficjalnym produktem IGG.
+</footer>
 </main>
 
 <script>
-const ids=['timers','shield','resources','army','events','notes'];
-function show(id){
- ids.forEach(x=>document.getElementById(x).hidden=x!==id);
-}
-function save(k,v){localStorage.setItem('lm_'+k,v)}
-function load(k){return localStorage.getItem('lm_'+k)}
-let timerEnd=Number(load('timerEnd')||0);
-let shieldEnd=Number(load('shieldEnd')||0);
+const $ = id => document.getElementById(id);
+const KEY = "lords_ai_v2";
 
-function startTimer(){
- let m=Number(document.getElementById('minutes').value);
- if(!m||m<1){alert('Podaj czas w minutach');return}
- timerEnd=Date.now()+m*60000;
- save('timerEnd',timerEnd);
- save('task',document.getElementById('task').value);
- updateTimers();
+let data = {};
+function loadData(){
+ try { data = JSON.parse(localStorage.getItem(KEY) || "{}"); }
+ catch(e){ data = {}; }
 }
-function startShield(){
- let h=Number(document.getElementById('shieldHours').value);
- if(!h||h<1){alert('Podaj liczbę godzin');return}
- shieldEnd=Date.now()+h*3600000;
- save('shieldEnd',shieldEnd);
- updateTimers();
+function saveData(){
+ localStorage.setItem(KEY,JSON.stringify(data));
 }
-function format(ms){
- if(ms<=0)return 'KONIEC';
- let s=Math.floor(ms/1000);
- return String(Math.floor(s/3600)).padStart(2,'0')+':'+
- String(Math.floor(s%3600/60)).padStart(2,'0')+':'+
- String(s%60).padStart(2,'0');
+function showPage(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
+ $(id).classList.remove("hidden");
+ window.scrollTo(0,0);
 }
-function updateTimers(){
- document.getElementById('timerResult').textContent=timerEnd?format(timerEnd-Date.now()):'Brak aktywnego timera';
- document.getElementById('timerName').textContent=load('task')||'';
- document.getElementById('shieldResult').textContent=shieldEnd?format(shieldEnd-Date.now()):'Nie ustawiono tarczy';
+function getNum(id){
+ return Math.max(0,Number($(id).value)||0);
+}
+function analyzeFarm(){
+ let level = Math.floor(Number($("castle").value));
+ if(!Number.isFinite(level)||level<4||level>25){
+  $("farmResult").textContent="Poziom zamku musi być od 4 do 25.";
+  return;
+ }
+ data.castle=level;
+ data.strategy=$("strategy").value;
+ data.armySize=$("armySize").value;
+ saveData();
+ updateDashboard();
+
+ let goals = {
+  balanced:"Rozwijaj produkcję żywności, ekonomię i możliwości zbierania.",
+  production:"Priorytet: farmy, badania produkcji i premie do żywności.",
+  gathering:"Priorytet: liczba marszów, szybkość zbierania i pojemność."
+ };
+ $("farmResult").innerHTML =
+  "<b>NASTĘPNY CEL: CASTLE "+(level+1)+"</b><br><br>"+
+  (level===25?"Gratulacje! Osiągnięto Castle 25.":goals[data.strategy])+
+  "<br><br>Sprawdź wymagania ulepszenia zamku w grze, uzupełnij zasoby i oznacz wykonane zadania w module rozwoju.";
+}
+function updateDashboard(){
+ let level = Number(data.castle||4);
+ $("dashCastle").textContent=level+" / 25";
+ $("dashProgress").textContent=Math.round((level-4)/21*100)+"%";
+ $("dashFood").textContent=Number(data.food||0).toLocaleString("pl-PL");
+ $("dashArmy").textContent=Number(data.army||0).toLocaleString("pl-PL");
+ $("progressBar").style.width=((level-4)/21*100)+"%";
+ $("progressText").textContent="Castle "+level+" z 25";
 }
 function saveResources(){
- ['food','wood','stone','ore'].forEach(k=>save(k,document.getElementById(k).value));
- document.getElementById('resourceStatus').textContent='Zapisano zasoby.';
+ ["food","wood","stone","ore","foodProduction","foodConsumption"].forEach(k=>data[k]=getNum(k));
+ saveData();
+ let balance=data.foodProduction-data.foodConsumption;
+ $("foodBalance").textContent="Bilans żywności: "+balance.toLocaleString("pl-PL")+" / godzinę";
+ updateDashboard();
 }
 function calculateArmy(){
- let total=['inf','range','cav','siege'].reduce((s,k)=>s+Math.max(0,Number(document.getElementById(k).value)||0),0);
- document.getElementById('armyResult').textContent='Łączna liczba: '+total.toLocaleString('pl-PL');
+ let total=["inf","range","cav","siege"].reduce((s,k)=>s+getNum(k),0);
+ data.army=total;
+ ["inf","range","cav","siege","marches"].forEach(k=>data[k]=getNum(k));
+ saveData();
+ $("armyResult").textContent="Łączna liczba wojsk: "+total.toLocaleString("pl-PL");
+ updateDashboard();
+}
+function startTimer(){
+ let m=getNum("timerMinutes");
+ if(!m){alert("Wpisz czas w minutach.");return;}
+ data.timerEnd=Date.now()+m*60000;
+ data.timerLabel=$("timerNameInput").value||"Zadanie";
+ saveData(); updateTimers();
+}
+function startShield(){
+ let h=getNum("shieldHours");
+ if(!h){alert("Wpisz liczbę godzin.");return;}
+ data.shieldEnd=Date.now()+h*3600000;
+ saveData();updateTimers();
+}
+function formatTime(ms){
+ if(ms<=0)return "CZAS MINĄŁ";
+ let s=Math.floor(ms/1000);
+ return [Math.floor(s/3600),Math.floor(s%3600/60),s%60]
+ .map(n=>String(n).padStart(2,"0")).join(":");
+}
+function updateTimers(){
+ $("timerResult").textContent=data.timerEnd?
+  data.timerLabel+" — "+formatTime(data.timerEnd-Date.now()):
+  "Brak aktywnego timera";
+ $("shieldResult").textContent=data.shieldEnd?
+  "Pozostało: "+formatTime(data.shieldEnd-Date.now()):
+  "Nie ustawiono tarczy.";
+}
+const stages=[
+ "Sprawdź wymagania Castle 5 i rozwiń niezbędne budynki.",
+ "Rozwijaj farmy i utrzymuj zapas drewna, kamienia oraz rudy.",
+ "Ulepsz akademię i odblokowuj dostępne badania ekonomiczne.",
+ "Rozwijaj koszary i lecznice stosownie do potrzeb armii.",
+ "Sprawdzaj wymagania każdego kolejnego poziomu zamku.",
+ "Zwiększaj liczbę marszów i możliwości zbierania.",
+ "Kontroluj bilans produkcji i utrzymania żywności.",
+ "Rozwijaj ekonomię i zbieranie przed kosztownym treningiem.",
+ "Kontynuuj ulepszenia zamku i wymaganych budynków.",
+ "Dąż do Castle 25, zachowując zapas wszystkich surowców."
+];
+function renderTasks(){
+ let box=$("taskList");
+ box.innerHTML="";
+ stages.forEach((v,i)=>{
+  let label=document.createElement("label");
+  label.className="task";
+  let cb=document.createElement("input");
+  cb.type="checkbox";
+  cb.checked=!!(data.tasks&&data.tasks[i]);
+  cb.addEventListener("change",()=>{
+   data.tasks=data.tasks||{};
+   data.tasks[i]=cb.checked;saveData();
+  });
+  let span=document.createElement("span");
+  span.textContent=(i+1)+". "+v;
+  label.append(cb,span);
+  box.appendChild(label);
+ });
+}
+function resetTasks(){
+ if(!confirm("Zresetować wykonane zadania?"))return;
+ data.tasks={};saveData();renderTasks();
 }
 function addEvent(){
- let v=document.getElementById('eventInput').value.trim();
+ let v=$("eventInput").value.trim();
  if(!v)return;
- let a=JSON.parse(load('events')||'[]');a.push(v);save('events',JSON.stringify(a));
- document.getElementById('eventInput').value='';renderEvents();
+ data.events=data.events||[];
+ data.events.push(v);saveData();
+ $("eventInput").value="";renderEvents();
 }
 function renderEvents(){
- let a=JSON.parse(load('events')||'[]');
- document.getElementById('eventList').innerHTML='';
- a.forEach((v,i)=>{
- let p=document.createElement('p');
- let b=document.createElement('button');
- b.textContent='USUŃ';
- b.onclick=()=>{a.splice(i,1);save('events',JSON.stringify(a));renderEvents()};
- p.textContent=v+' ';
- p.appendChild(b);
- document.getElementById('eventList').appendChild(p);
+ let box=$("eventList");box.innerHTML="";
+ (data.events||[]).forEach((v,i)=>{
+  let row=document.createElement("div");
+  row.className="task";
+  let span=document.createElement("span");
+  span.textContent=v;
+  let btn=document.createElement("button");
+  btn.textContent="USUŃ";
+  btn.onclick=()=>{data.events.splice(i,1);saveData();renderEvents();};
+  row.append(span,btn);box.append(row);
  });
 }
 function saveNotes(){
- save('notes',document.getElementById('notesText').value);
- document.getElementById('notesStatus').textContent='Notatki zapisane.';
+ data.notes=$("notesText").value;saveData();
+ $("notesStatus").textContent="Notatki zapisane.";
 }
-['food','wood','stone','ore'].forEach(k=>{if(load(k)!==null)document.getElementById(k).value=load(k)});
-if(load('notes'))document.getElementById('notesText').value=load('notes');
-renderEvents();
-updateTimers();
-setInterval(updateTimers,1000);
-</script>
- 
-<section id="autoFarm" style="background:#15090b;border:1px solid #a00020;border-radius:12px;padding:15px;margin:15px 0;color:white">
-  <h2 style="color:#ff4058">🤖 AUTO FARM ENGINE</h2>
-  <p>Rozwój farmy Castle 4 → 25</p>
-
-  <label>Aktualny poziom zamku</label>
-  <input id="castleLevel" type="number" min="4" max="25" value="4">
-
-  <label>Docelowy poziom</label>
-  <input type="number" value="25" disabled>
-
-  <label>Priorytet rozwoju</label>
-  <select id="farmPriority">
-    <option value="balanced">Produkcja + zbieranie</option>
-    <option value="production">Maksymalna produkcja żywności</option>
-    <option value="gathering">Maksymalne zbieranie</option>
-  </select>
-
-  <button onclick="farmPlanner()" style="width:100%;margin-top:12px">
-    ANALIZUJ NASTĘPNY ETAP
-  </button>
-
-  <div id="farmPlan" style="margin-top:15px;color:#ff7182">
-    Silnik oczekuje na analizę.
-  </div>
-</section>
-
-<script>
-function farmPlanner(){
-  const level = Number(document.getElementById("castleLevel").value);
-  const priority = document.getElementById("farmPriority").value;
-  const output = document.getElementById("farmPlan");
-
-  if(!Number.isInteger(level) || level < 4 || level > 25){
-    output.textContent = "Podaj poziom zamku od 4 do 25.";
-    return;
-  }
-
-  if(level === 25){
-    output.textContent = "CEL OSIĄGNIĘTY! Castle 25.";
-    return;
-  }
-
-  const next = level + 1;
-  const priorities = {
-    balanced: "Równoważ rozwój farm, ekonomii i wojsk zbierających.",
-    production: "Priorytet: farmy, badania produkcji i premie żywności.",
-    gathering: "Priorytet: liczba marszów, szybkość i pojemność zbierania."
-  };
-
-  localStorage.setItem("lm_castle_level", level);
-  localStorage.setItem("lm_farm_priority", priority);
-
-  output.innerHTML =
-    "<b>NASTĘPNY CEL: CASTLE " + next + "</b><br><br>" +
-    priorities[priority] +
-    "<br><br>Sprawdź wymagania ulepszenia zamku w oficjalnej grze. " +
-    "Po ich spełnieniu zatwierdź nowy poziom w panelu.";
+function exportData(){
+ let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ let a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);
+ a.download="lords-mobile-ai-backup.json";
+ a.click();URL.revokeObjectURL(a.href);
 }
-
-const savedLevel = localStorage.getItem("lm_castle_level");
-if(savedLevel) document.getElementById("castleLevel").value = savedLevel;
-</script>
-
-
- <script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js")
-      .then(() => console.log("LORDS MOBILE AI OFFLINE READY"))
-      .catch(error => console.error("SW error:", error));
+function importData(){
+ let file=$("importFile").files[0];
+ if(!file){alert("Wybierz plik JSON.");return;}
+ let reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   let imported=JSON.parse(reader.result);
+   if(!imported||typeof imported!=="object"||Array.isArray(imported))throw Error();
+   data=imported;saveData();location.reload();
+  }catch(e){alert("Nieprawidłowy plik kopii zapasowej.");}
+ };
+ reader.readAsText(file);
+}
+function clearData(){
+ if(!confirm("Usunąć wszystkie zapisane dane? Najpierw wykonaj eksport."))return;
+ localStorage.removeItem(KEY);location.reload();
+}
+function init(){
+ loadData();
+ $("castle").value=data.castle||4;
+ $("strategy").value=data.strategy||"balanced";
+ $("armySize").value=data.armySize||"large";
+ ["food","wood","stone","ore","foodProduction","foodConsumption",
+  "inf","range","cav","siege","marches"].forEach(k=>{
+   if(data[k]!==undefined)$(k).value=data[k];
   });
+ $("notesText").value=data.notes||"";
+ renderTasks();renderEvents();updateDashboard();updateTimers();
+}
+init();
+setInterval(updateTimers,1000);
+
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>{
+  navigator.serviceWorker.register("./service-worker.js")
+   .catch(err=>console.error("Service Worker:",err));
+ });
 }
 </script>
 </body>

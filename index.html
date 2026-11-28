@@ -171,6 +171,70 @@ renderEvents();
 updateTimers();
 setInterval(updateTimers,1000);
 </script>
+ 
+<section id="autoFarm" style="background:#15090b;border:1px solid #a00020;border-radius:12px;padding:15px;margin:15px 0;color:white">
+  <h2 style="color:#ff4058">🤖 AUTO FARM ENGINE</h2>
+  <p>Rozwój farmy Castle 4 → 25</p>
+
+  <label>Aktualny poziom zamku</label>
+  <input id="castleLevel" type="number" min="4" max="25" value="4">
+
+  <label>Docelowy poziom</label>
+  <input type="number" value="25" disabled>
+
+  <label>Priorytet rozwoju</label>
+  <select id="farmPriority">
+    <option value="balanced">Produkcja + zbieranie</option>
+    <option value="production">Maksymalna produkcja żywności</option>
+    <option value="gathering">Maksymalne zbieranie</option>
+  </select>
+
+  <button onclick="farmPlanner()" style="width:100%;margin-top:12px">
+    ANALIZUJ NASTĘPNY ETAP
+  </button>
+
+  <div id="farmPlan" style="margin-top:15px;color:#ff7182">
+    Silnik oczekuje na analizę.
+  </div>
+</section>
+
+<script>
+function farmPlanner(){
+  const level = Number(document.getElementById("castleLevel").value);
+  const priority = document.getElementById("farmPriority").value;
+  const output = document.getElementById("farmPlan");
+
+  if(!Number.isInteger(level) || level < 4 || level > 25){
+    output.textContent = "Podaj poziom zamku od 4 do 25.";
+    return;
+  }
+
+  if(level === 25){
+    output.textContent = "CEL OSIĄGNIĘTY! Castle 25.";
+    return;
+  }
+
+  const next = level + 1;
+  const priorities = {
+    balanced: "Równoważ rozwój farm, ekonomii i wojsk zbierających.",
+    production: "Priorytet: farmy, badania produkcji i premie żywności.",
+    gathering: "Priorytet: liczba marszów, szybkość i pojemność zbierania."
+  };
+
+  localStorage.setItem("lm_castle_level", level);
+  localStorage.setItem("lm_farm_priority", priority);
+
+  output.innerHTML =
+    "<b>NASTĘPNY CEL: CASTLE " + next + "</b><br><br>" +
+    priorities[priority] +
+    "<br><br>Sprawdź wymagania ulepszenia zamku w oficjalnej grze. " +
+    "Po ich spełnieniu zatwierdź nowy poziom w panelu.";
+}
+
+const savedLevel = localStorage.getItem("lm_castle_level");
+if(savedLevel) document.getElementById("castleLevel").value = savedLevel;
+</script>
+
 </body>
  <script>
 if ("serviceWorker" in navigator) {
